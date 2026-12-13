@@ -1,9 +1,9 @@
 import { C, col, layer, loop, mtext, numberLine, place, stage, tex } from "../../lib/viz";
 
-// P vs EXP as nested loops.
-//   n^k: k nested loops (fixed depth), each running n times. Growing n makes every loop longer.
-//   k^n: n nested loops, each running k times. Growing n adds more loops (deeper nesting).
-// Drag n; k is fixed.
+// P vs EXP as nested loops, with the constant fixed at 2 (shown as a literal 2, not a variable).
+//   n^2: 2 nested loops (fixed depth), each running n times. Growing n makes every loop longer.
+//   2^n: n nested loops, each running 2 times. Growing n adds more loops (deeper nesting).
+// Drag n.
 const K = 2;
 const N_MIN = 1, N_MAX = 6;
 
@@ -13,9 +13,9 @@ const PX = 290, EX = 770;          // column centres
 const TOP = 225;                   // first loop centre
 
 // static: column titles and the fixed-depth label
-place(tex(s, `\\text{P}\\;\\;(${n_}^{k})`, 52), PX, 150);
-place(tex(s, `\\text{EXP}\\;\\;(k^{${n_}})`, 52), EX, 150);
-place(tex(s, `\\text{depth } k = ${K}`, 34), PX, TOP + 40 + 150 * (K - 1) + 88);
+place(tex(s, `\\text{P}\\;\\;(${n_}^{${K}})`, 52), PX, 150);
+place(tex(s, `\\text{EXP}\\;\\;(${K}^{${n_}})`, 52), EX, 150);
+place(tex(s, `\\text{depth } ${K}`, 34), PX, TOP + 40 + 150 * (K - 1) + 88);
 
 // everything that depends on n
 const dyn = layer(s);
@@ -31,19 +31,19 @@ function draw(n: number) {
   dyn.clear();
   const L = dyn.el;
 
-  // P: depth k, each loop runs n times (red dots)
+  // P: depth 2, each loop runs n times (red dots)
   for (let d = 0; d < K; d++) {
     loop(L, { x: PX, y: TOP + 40 + 150 * d, r: 54, iterations: n, label: "n", labelColor: C.RED_C, dotColor: C.RED_C });
   }
 
-  // EXP: depth n, each loop runs k times
+  // EXP: depth n, each loop runs 2 times
   const gap = 60;
-  for (let d = 0; d < n; d++) loop(L, { x: EX, y: TOP + gap * d, r: 26, iterations: K, label: "k" });
+  for (let d = 0; d < n; d++) loop(L, { x: EX, y: TOP + gap * d, r: 26, iterations: K, label: String(K), italic: false });
   place(tex(L, `\\text{depth } ${n_} = ${col(String(n), C.RED_C)}`, 34), EX, TOP + gap * (n - 1) + 62);
 
-  // totals: same two ingredients, different roles
-  place(tex(L, `${n_}^{k} = ${col(String(n), C.RED_C)}^{${K}} = ${n ** K}`, 40), PX, 655);
-  place(tex(L, `k^{${n_}} = ${K}^{${col(String(n), C.RED_C)}} = ${K ** n}`, 40), EX, 655);
+  // totals
+  place(tex(L, `${n_}^{${K}} = ${col(String(n), C.RED_C)}^{${K}} = ${n ** K}`, 40), PX, 655);
+  place(tex(L, `${K}^{${n_}} = ${K}^{${col(String(n), C.RED_C)}} = ${K ** n}`, 40), EX, 655);
 }
 
 numberLine(s, {

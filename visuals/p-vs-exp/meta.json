@@ -1,4 +1,4 @@
 {
   "title": "P vs EXP: nested loops",
-  "description": "n^k is k loops of n steps; k^n is n loops of k steps. Drag n and watch which one grows."
+  "description": "n^2 is 2 loops of n steps; 2^n is n loops of 2 steps. Drag n and watch which one grows."
 }
