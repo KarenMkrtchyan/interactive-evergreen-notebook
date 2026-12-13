@@ -1,4 +1,6 @@
-# notion-widgets
+# Interactive Evergreen Notebook
+
+[![License: CC BY-NC 4.0](https://img.shields.io/badge/License-CC%20BY--NC%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by-nc/4.0/)
 
 > If you can't explain a topic to someone else, you don't understand it. Take notes in public and
 > pretend you are writing for the general public while learning and you will never forget a topic.
@@ -44,3 +46,10 @@ Embed in Notion with `/embed` → `https://notion-widgets-seven-xi.vercel.app/<s
 
 `MANIM_WEB_ISSUES.md` records problems found in manim-web before we dropped it (Nov 2026), in case
 they're worth filing upstream.
+
+## License
+
+This work is licensed under the
+[Creative Commons Attribution-NonCommercial 4.0 International License](https://creativecommons.org/licenses/by-nc/4.0/)
+(CC BY-NC 4.0); see [`LICENSE`](LICENSE). You may share and adapt it with attribution, but not for
+commercial purposes.

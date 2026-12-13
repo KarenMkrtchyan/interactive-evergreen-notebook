@@ -1,6 +1,6 @@
 ---
 name: notion-viz
-description: Make 3Blue1Brown-style math/ML visuals for Karen's Notion notes (softmax, embeddings, attention, ...) in the notion-widgets repo with plain HTML/CSS + lib/viz.ts + KaTeX, then host and embed them. Use when asked to visualize a concept, turn a Notion page's static images into interactive ones, or add/edit a visual in notion-widgets.
+description: Make 3Blue1Brown-style math/ML visuals for Karen's Notion notes (softmax, embeddings, attention, ...) in the interactive-evergreen-notebook repo with plain HTML/CSS + lib/viz.ts + KaTeX, then host and embed them. Use when asked to visualize a concept, turn a Notion page's static images into interactive ones, or add/edit a visual in interactive-evergreen-notebook.
 ---
 
 # Notion visuals (3b1b style)
@@ -8,7 +8,7 @@ description: Make 3Blue1Brown-style math/ML visuals for Karen's Notion notes (so
 > **Motto: use the minimal-complexity tool the job needs.** Reach for something heavier only when
 > the simpler tool provably can't do it, and say why.
 
-Visuals live in the `notion-widgets` repo (its own git repo, not inside Claude-Context): one folder per visual in `visuals/<slug>/`, served at `/<slug>/`,
+Visuals live in the `interactive-evergreen-notebook` repo (its own git repo, not inside Claude-Context; local folder `D:\Users\narek\Documents\notion-widgets`): one folder per visual in `visuals/<slug>/`, served at `/<slug>/`,
 embedded in Notion with `/embed`. Reference implementation: `visuals/softmax/main.ts` (about 50 lines).
 
 ## 0. Use the simplest tool
@@ -105,8 +105,8 @@ npm run dev                       # or preview_start "notion-widgets" (port 5174
 
 ## 6. Ship
 
-- Repo: public `github.com/KarenMkrtchyan/notion-widgets`, branch `main`. Vercel project
-  `notion-widgets` (`prj_ONlBBZfZnyddDWLSzyie5oAdlwF5`, scope `karen-51cc`,
+- Repo: public `github.com/KarenMkrtchyan/interactive-evergreen-notebook` (CC BY-NC 4.0), branch `main`. Vercel project
+  `notion-widgets` (name kept so embed URLs never change; `prj_ONlBBZfZnyddDWLSzyie5oAdlwF5`, scope `karen-51cc`,
   `team_NQogtyZVaMnOx0RtpWJMbv2w`) builds from that repo: **pushing to `main` deploys production**.
   Commit and push only when Karen asks; a push is a deploy.
 - Fallback if the Git link is broken: `create_deployment` (framework `vite`, build `npm run build`,
