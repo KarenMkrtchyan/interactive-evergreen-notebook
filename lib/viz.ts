@@ -214,6 +214,58 @@ export function numberLine(parent: HTMLElement, o: {
 }
 
 /**
+ * Directed graph of boxed labels. Each node sits centred at (x, y); arrows run border to border.
+ * Nodes with href are links that open in a new tab (needed inside a Notion embed) and grow on hover.
+ * root: true gives a node the yellow highlight (e.g. the source of every reduction).
+ */
+export function graph(parent: HTMLElement, o: {
+  nodes: { id: string; x: number; y: number; label: string; href?: string; root?: boolean }[];
+  edges: [from: string, to: string][];
+}) {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");               // arrows go under the boxes
+  svg.setAttribute("width", "1"); svg.setAttribute("height", "1");
+  svg.style.left = "0"; svg.style.top = "0"; svg.style.overflow = "visible";
+  parent.append(svg);
+
+  const els: Record<string, HTMLElement> = {};
+  for (const n of o.nodes) {
+    const wrap = div(parent);
+    const el = document.createElement(n.href ? "a" : "div");
+    el.className = "gnode" + (n.root ? " root" : "");
+    el.textContent = n.label;
+    if (n.href) Object.assign(el, { href: n.href, target: "_blank", rel: "noopener noreferrer", title: n.href });
+    wrap.append(el);
+    place(wrap, n.x, n.y);
+    els[n.id] = el;
+  }
+  // measure the boxes only once the math font has loaded, or arrows end at the wrong widths
+  document.fonts.load("19px KaTeX_Main").finally(() => drawEdges());
+
+  function drawEdges() {
+  const box: Record<string, { x: number; y: number; w: number; h: number }> = {};
+  for (const n of o.nodes) box[n.id] = { x: n.x, y: n.y, w: els[n.id].offsetWidth, h: els[n.id].offsetHeight };
+
+  // point where the ray from a box's centre towards (tx, ty) leaves the box (plus a small gap)
+  const exit = (b: (typeof box)[string], tx: number, ty: number, gap: number) => {
+    const dx = tx - b.x, dy = ty - b.y;
+    const k = Math.min((b.w / 2 + gap) / Math.abs(dx || 1e-9), (b.h / 2 + gap) / Math.abs(dy || 1e-9));
+    return [b.x + dx * k, b.y + dy * k];
+  };
+  let s = "";
+  for (const [f, t] of o.edges) {
+    const a = box[f], b = box[t];
+    const [x1, y1] = exit(a, b.x, b.y, 4), [x2, y2] = exit(b, a.x, a.y, 6);
+    const ang = Math.atan2(y2 - y1, x2 - x1), c = Math.cos(ang), sn = Math.sin(ang), h = 12;
+    const bx = x2 - c * h, by = y2 - sn * h;
+    s += `<line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" stroke="${C.GREY_C}" stroke-width="2"/>` +
+      `<polygon points="${x2},${y2} ${bx + sn * h * 0.42},${by - c * h * 0.42} ${bx - sn * h * 0.42},${by + c * h * 0.42}" fill="${C.GREY_C}"/>`;
+  }
+  svg.innerHTML = s;
+  }
+}
+
+/**
  * Boolean toggle: a box showing T or F that flips on click (pointer only, no keyboard).
  * All toggles on a stage pulse until any one of them is first clicked, then stop for good.
  * (x, y) is the centre.

@@ -1,0 +1,4 @@
+{
+  "title": "NP-complete problems reduce to SAT",
+  "description": "Map of NP-complete problems connected by reductions from Satisfiability; every box links to its Wikipedia article."
+}

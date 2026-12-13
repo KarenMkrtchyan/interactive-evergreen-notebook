@@ -75,6 +75,7 @@ inside a panel 22. Use `fmtSigned` for signed entries (true minus sign `−`), `
 | `toggle({x, y, size, value, onChange})` | boolean control: T/F box, click to flip; all toggles pulse until the first click, grow on hover |
 | `loop({x, y, r, iterations, label, labelColor, dotColor})` | one loop: circular arrow + a dot per iteration; stack vertically for nesting depth |
 | `axes({x0, x1, y0, y1, xMax, yMax, xTick, xLabel, yLabel})` | 2D plot: `.curve(color).set(f)`, `.mark(color).set(x, y, label)`, `.setYMax(v)`, `.px/.py` |
+| `graph({nodes: [{id, x, y, label, href, root}], edges: [[from, to]]})` | boxed labels joined by arrows (reductions, dependencies); `href` makes a box a new-tab link (e.g. Wikipedia) |
 | `layer(s)` → `{el, clear}` | group for parts whose *structure* changes with the control (how many loops); clear and redraw |
 
 Small formulas whose numbers change (e.g. `n^k = 3^2 = 9`) may be re-typeset with `tex()` inside a
