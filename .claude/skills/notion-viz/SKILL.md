@@ -33,7 +33,7 @@ picture. Example: the Transformer page's cores are embedding (words → vectors)
 
 - Default is a **static** scene showing the exact math: vectors with numbers, the formula, the result.
 - Add **one** control only when the formula has a free parameter whose effect is the point (softmax's T),
-  so you see change in input vs change in output. The control is `numberLine` (red triangle on ticks).
+  so you see change in input vs change in output. Controls: `numberLine` (red triangle on ticks) for a numeric parameter; `toggle` (T/F box) for booleans.
   Its affordance is built in, so don't add labels like "drag me": the marker **wiggles with faint ‹ ›
   chevrons every few seconds until it is first moved**, then never again, and it **grows 1.3× on
   hover**. It respects `prefers-reduced-motion`.
@@ -68,7 +68,8 @@ inside a panel 22. Use `fmtSigned` for signed entries (true minus sign `−`), `
 | `arrow(x1, y1, x2, y2)` | grey arrow with filled head |
 | `panel({x, y, w, h})` | dark-teal box holding per-row formulas |
 | `bars({x, ys, height, maxWidth, colors})` | horizontal bars; value 1 = maxWidth |
-| `numberLine({x0, x1, y, min, max, tick, value, floor, step, labels, onChange})` | the one control type (idle wiggle + hover zoom built in); `step: 1` + `labels: true` for an integer like n |
+| `numberLine({x0, x1, y, min, max, tick, value, floor, step, labels, onChange})` | numeric control (idle wiggle + hover zoom built in); `step: 1` + `labels: true` for an integer like n |
+| `toggle({x, y, size, value, onChange})` | boolean control: T/F box, click to flip; all toggles pulse until the first click, grow on hover |
 | `loop({x, y, r, iterations, label, labelColor, dotColor})` | one loop: circular arrow + a dot per iteration; stack vertically for nesting depth |
 | `axes({x0, x1, y0, y1, xMax, yMax, xTick, xLabel, yLabel})` | 2D plot: `.curve(color).set(f)`, `.mark(color).set(x, y, label)`, `.setYMax(v)`, `.px/.py` |
 | `layer(s)` → `{el, clear}` | group for parts whose *structure* changes with the control (how many loops); clear and redraw |

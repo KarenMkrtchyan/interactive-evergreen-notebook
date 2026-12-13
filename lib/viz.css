@@ -87,6 +87,24 @@ html, body {
   color: var(--grey-b); font: 18px KaTeX_Main, serif; white-space: nowrap; letter-spacing: 22px;
 }
 .numberline.idle .wiggle-hint { animation: viz-hint 2.6s ease-in-out infinite; }
+/* Toggle: a clickable boolean box (T/F). Same affordance language as the number line:
+   it grows on hover and pulses until any toggle on the page is first clicked. */
+.toggle {
+  --zoom: 1;
+  display: flex; align-items: center; justify-content: center;
+  border: 3px solid var(--blue-c); color: var(--grey-c); background: transparent;
+  cursor: pointer; touch-action: none;
+  transform: scale(var(--zoom)); transition: transform 120ms ease-out, background 120ms, color 120ms;
+}
+.toggle.on { color: var(--white); background: rgba(88, 196, 221, 0.28); }
+.toggle:hover { --zoom: 1.15; }
+@keyframes viz-pulse {
+  0%, 70%, 100% { transform: scale(var(--zoom)); }
+  80% { transform: scale(calc(var(--zoom) * 1.14)); }
+  90% { transform: scale(var(--zoom)); }
+}
+.toggles-idle .toggle { animation: viz-pulse 2.6s ease-in-out infinite; }
+
 @media (prefers-reduced-motion: reduce) {
-  .numberline.idle .marker, .numberline.idle .wiggle-hint { animation: none; }
+  .numberline.idle .marker, .numberline.idle .wiggle-hint, .toggles-idle .toggle { animation: none; }
 }

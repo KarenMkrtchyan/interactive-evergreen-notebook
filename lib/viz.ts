@@ -214,6 +214,37 @@ export function numberLine(parent: HTMLElement, o: {
 }
 
 /**
+ * Boolean toggle: a box showing T or F that flips on click (pointer only, no keyboard).
+ * All toggles on a stage pulse until any one of them is first clicked, then stop for good.
+ * (x, y) is the centre.
+ */
+export function toggle(parent: HTMLElement, o: {
+  x: number; y: number; size?: number; value: boolean; onChange: (v: boolean) => void;
+}) {
+  const size = o.size ?? 64;
+  const wrap = div(parent);                     // positioned by place(); the box inside scales
+  const box = div(wrap, "toggle m");
+  Object.assign(box.style, { width: `${size}px`, height: `${size}px`, fontSize: `${size * 0.62}px` });
+  place(wrap, o.x, o.y);
+  const stageEl = parent.closest(".viz-stage") ?? parent;
+  if (!stageEl.hasAttribute("data-toggled")) stageEl.classList.add("toggles-idle");
+  let value = o.value;
+  const set = (v: boolean, fire = true) => {
+    value = v;
+    box.textContent = v ? "T" : "F";
+    box.classList.toggle("on", v);
+    if (fire) o.onChange(v);
+  };
+  box.addEventListener("pointerdown", () => {
+    stageEl.classList.remove("toggles-idle");
+    stageEl.setAttribute("data-toggled", "");
+    set(!value);
+  });
+  set(value, false);
+  return { set, get: () => value };
+}
+
+/**
  * One loop drawn as a circular arrow, with one dot per iteration around it and a label inside
  * (e.g. "n"). Stack loops vertically to show nesting depth. (x, y) is the centre.
  */
