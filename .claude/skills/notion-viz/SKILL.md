@@ -70,6 +70,7 @@ inside a panel 22. Use `fmtSigned` for signed entries (true minus sign `−`), `
 | `bars({x, ys, height, maxWidth, colors})` | horizontal bars; value 1 = maxWidth |
 | `numberLine({x0, x1, y, min, max, tick, value, floor, step, labels, onChange})` | the one control type (idle wiggle + hover zoom built in); `step: 1` + `labels: true` for an integer like n |
 | `loop({x, y, r, iterations, label, labelColor, dotColor})` | one loop: circular arrow + a dot per iteration; stack vertically for nesting depth |
+| `axes({x0, x1, y0, y1, xMax, yMax, xTick, xLabel, yLabel})` | 2D plot: `.curve(color).set(f)`, `.mark(color).set(x, y, label)`, `.setYMax(v)`, `.px/.py` |
 | `layer(s)` → `{el, clear}` | group for parts whose *structure* changes with the control (how many loops); clear and redraw |
 
 Small formulas whose numbers change (e.g. `n^k = 3^2 = 9`) may be re-typeset with `tex()` inside a

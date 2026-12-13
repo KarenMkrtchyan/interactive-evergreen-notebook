@@ -252,6 +252,100 @@ export function loop(parent: HTMLElement, o: {
   return [svg] as const;
 }
 
+/**
+ * 2D axes over a plot box (stage px: left x0, right x1, bottom y0, top y1) with data ranges
+ * [0, xMax] x [0, yMax]. Ticks are labelled in the math font; setYMax() rescales the y axis.
+ * curve(color) returns a path; set(f) samples f across x and draws it, clipped to the box.
+ * mark(color) returns a dot with a dashed drop line to the x axis and an x-value label.
+ */
+export function axes(parent: HTMLElement, o: {
+  x0: number; x1: number; y0: number; y1: number; xMax: number; yMax: number;
+  xTick: number; xLabel?: string; yLabel?: string;
+}) {
+  const ns = "http://www.w3.org/2000/svg";
+  const W = parent.clientWidth || 2000, H = parent.clientHeight || 2000;
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("width", String(W)); svg.setAttribute("height", String(H));
+  svg.style.left = "0"; svg.style.top = "0"; svg.style.overflow = "visible";
+  parent.append(svg);
+  const id = `clip${Math.random().toString(36).slice(2, 8)}`;
+  const text = (x: number, y: number, s: string, anchor = "middle", color: string = C.GREY_B, size = 22) =>
+    `<text x="${x}" y="${y}" fill="${color}" font-size="${size}" text-anchor="${anchor}" font-family="KaTeX_Main, serif">${s}</text>`;
+  let yMax = o.yMax;
+  const px = (x: number) => o.x0 + (x / o.xMax) * (o.x1 - o.x0);
+  const py = (y: number) => o.y0 - (y / yMax) * (o.y0 - o.y1);
+
+  const staticG = document.createElementNS(ns, "g");
+  let s = `<defs><clipPath id="${id}"><rect x="${o.x0}" y="${o.y1 - 2}" width="${o.x1 - o.x0}" height="${o.y0 - o.y1 + 2}"/></clipPath></defs>`;
+  s += `<line x1="${o.x0}" y1="${o.y0}" x2="${o.x1 + 14}" y2="${o.y0}" stroke="${C.GREY_B}" stroke-width="2"/>`;
+  s += `<line x1="${o.x0}" y1="${o.y0}" x2="${o.x0}" y2="${o.y1 - 14}" stroke="${C.GREY_B}" stroke-width="2"/>`;
+  for (let x = o.xTick; x <= o.xMax + 1e-9; x += o.xTick) {
+    s += `<line x1="${px(x)}" y1="${o.y0 - 6}" x2="${px(x)}" y2="${o.y0 + 6}" stroke="${C.GREY_B}" stroke-width="1.5"/>`;
+    s += text(px(x), o.y0 + 32, String(+x.toFixed(6)));
+  }
+  if (o.xLabel) s += `<text x="${o.x1 + 24}" y="${o.y0 + 8}" fill="${C.WHITE}" font-size="30" font-style="italic" font-family="KaTeX_Math, serif">${o.xLabel}</text>`;
+  if (o.yLabel) s += text(o.x0, o.y1 - 26, o.yLabel, "middle", C.WHITE, 26);
+  staticG.innerHTML = s;
+  svg.append(staticG);
+
+  const yG = document.createElementNS(ns, "g");
+  svg.append(yG);
+  const plotG = document.createElementNS(ns, "g");
+  plotG.setAttribute("clip-path", `url(#${id})`);
+  svg.append(plotG);
+  const overG = document.createElementNS(ns, "g");
+  svg.append(overG);
+
+  const drawY = () => {
+    const raw = yMax / 5, p = 10 ** Math.floor(Math.log10(raw));
+    const step = [1, 2, 5, 10].map((m) => m * p).find((v) => v >= raw)!;
+    let g = "";
+    for (let y = step; y <= yMax + 1e-9; y += step) {
+      g += `<line x1="${o.x0}" y1="${py(y)}" x2="${o.x1}" y2="${py(y)}" stroke="${C.GREY_C}" stroke-opacity="0.25" stroke-width="1"/>`;
+      g += `<line x1="${o.x0 - 6}" y1="${py(y)}" x2="${o.x0 + 6}" y2="${py(y)}" stroke="${C.GREY_B}" stroke-width="1.5"/>`;
+      g += text(o.x0 - 14, py(y) + 7, y.toLocaleString("en-US"), "end", C.GREY_B, 20);
+    }
+    yG.innerHTML = g;
+  };
+  drawY();
+
+  const curves: { path: SVGPathElement; f: ((x: number) => number) | null }[] = [];
+  const render = (c: (typeof curves)[number]) => {
+    if (!c.f) return;
+    const n = 240, cap = yMax * 3;
+    let d = "";
+    for (let i = 0; i <= n; i++) {
+      const x = (i / n) * o.xMax, y = Math.min(c.f(x), cap);
+      d += `${i ? "L" : "M"}${px(x).toFixed(1)},${py(y).toFixed(1)}`;
+    }
+    c.path.setAttribute("d", d);
+  };
+  return {
+    px, py,
+    setYMax(v: number) { yMax = v; drawY(); curves.forEach(render); },
+    curve(color: string, width = 4) {
+      const path = document.createElementNS(ns, "path");
+      path.setAttribute("fill", "none"); path.setAttribute("stroke", color); path.setAttribute("stroke-width", String(width));
+      plotG.append(path);
+      const c = { path, f: null as ((x: number) => number) | null };
+      curves.push(c);
+      return { set(f: (x: number) => number) { c.f = f; render(c); } };
+    },
+    mark(color: string) {
+      const g = document.createElementNS(ns, "g");
+      overG.append(g);
+      return {
+        set(x: number, y: number, label: string) {
+          g.innerHTML =
+            `<line x1="${px(x)}" y1="${py(y)}" x2="${px(x)}" y2="${o.y0}" stroke="${color}" stroke-width="2" stroke-dasharray="6 6"/>` +
+            `<circle cx="${px(x)}" cy="${py(y)}" r="8" fill="${color}" stroke="#000" stroke-width="2"/>` +
+            text(px(x), o.y0 + 62, label, "middle", color, 26);
+        },
+      };
+    },
+  };
+}
+
 /** n colours blended from `from` to `to` (manim's color_gradient). */
 export function gradient(n: number, from: string = C.BAR_START, to: string = C.BAR_END) {
   const p = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
