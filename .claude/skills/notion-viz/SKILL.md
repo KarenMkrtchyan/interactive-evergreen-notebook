@@ -118,3 +118,6 @@ npm run dev                       # or preview_start "notion-widgets" (port 5174
 - Embed with `notion-update-page` → `insert_content` of
   `<embed source="https://notion-widgets-seven-xi.vercel.app/<slug>/"></embed>` next to (not
   replacing) the image it upgrades, unless Karen says to replace it.
+- **List it in `README.md`'s "Notes with visuals" table**: add the visual to its notes page's row, or
+  a new row for a new page (the public Notion URL is `https://app.notion.com/p/karen-mkrtchyan/<Title>-<id>`;
+  only list pages Karen has made public).
