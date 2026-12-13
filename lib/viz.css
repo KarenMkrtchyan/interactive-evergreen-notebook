@@ -87,6 +87,11 @@ html, body {
   color: var(--grey-b); font: 18px KaTeX_Main, serif; white-space: nowrap; letter-spacing: 22px;
 }
 .numberline.idle .wiggle-hint { animation: viz-hint 2.6s ease-in-out infinite; }
+/* Reveal: parts of an animation that appear step by step (add .on). .win recolours a highlighted path. */
+.reveal { opacity: 0; transition: opacity 280ms ease-out, stroke 280ms, fill 280ms; }
+.reveal.on { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .reveal { transition: none; } }
+
 /* Toggle: a clickable boolean box (T/F). Same affordance language as the number line:
    it grows on hover and pulses until any toggle on the page is first clicked. */
 .toggle {

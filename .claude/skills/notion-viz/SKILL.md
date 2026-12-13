@@ -38,6 +38,9 @@ picture. Example: the Transformer page's cores are embedding (words → vectors)
   chevrons every few seconds until it is first moved**, then never again, and it **grows 1.3× on
   hover**. It respects `prefers-reduced-motion`.
 - **No keyboard interactions.** No buttons, presets, legends, captions or "try it" text unless asked.
+- **Animations** (when time itself is the parameter, e.g. machines stepping): auto-play and loop, one step per
+  ~650 ms with a pause at the end; reveal parts with the `.reveal` / `.on` classes; show the clock as `t = …`;
+  under `prefers-reduced-motion` show the final frame instead. See `visuals/det-vs-nondet`.
 
 ## 3. Design rules (follow exactly)
 

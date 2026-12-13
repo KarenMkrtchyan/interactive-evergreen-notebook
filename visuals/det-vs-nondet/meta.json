@@ -1,0 +1,4 @@
+{
+  "title": "Deterministic vs non-deterministic machines",
+  "description": "Animated: a deterministic machine follows one chain of f(n) steps; a non-deterministic one explores every branch at once and accepts if any branch does."
+}
