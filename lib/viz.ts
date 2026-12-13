@@ -53,6 +53,15 @@ export function stage(container: HTMLElement, width = 1060, height = 662) {
   return s;
 }
 
+/**
+ * A full-stage group for parts that change with the control. Call clear() then redraw into it.
+ * Use it when the *structure* changes (how many loops, dots...); for changing numbers prefer .set().
+ */
+export function layer(s: HTMLElement) {
+  const el = div(s, "layer");
+  return { el, clear: () => el.replaceChildren() };
+}
+
 /** Static LaTeX (typeset once). Colour symbols with col(): tex(s, `e^{x/${col("T", C.RED_C)}}`). */
 export function tex(parent: HTMLElement, latex: string, size: number, color: string = C.WHITE) {
   const el = div(parent, "tex");
@@ -147,10 +156,13 @@ export function bars(parent: HTMLElement, o: { x: number; ys: number[]; height: 
 /**
  * Number line with a draggable red triangle (the only control type for now).
  * Pointer only: click or drag anywhere on the line. onChange gets the value and the marker's x.
+ * step: snap to multiples (e.g. 1 for an integer n); onChange then fires only when the value changes.
+ * labels: write each tick's value under it (use for short integer ranges).
  */
 export function numberLine(parent: HTMLElement, o: {
   x0: number; x1: number; y: number; min: number; max: number; tick: number;
-  value: number; floor?: number; onChange: (v: number, markerX: number) => void;
+  value: number; floor?: number; step?: number; labels?: boolean;
+  onChange: (v: number, markerX: number) => void;
 }) {
   const len = o.x1 - o.x0;
   const el = div(parent, "numberline");
@@ -163,6 +175,10 @@ export function numberLine(parent: HTMLElement, o: {
   for (let i = 0; i <= n; i++) {
     const tx = (i / n) * len, h = i % 5 === 0 ? 6 : 4;
     lines += `<line x1="${tx}" y1="${34 - h}" x2="${tx}" y2="${34 + h}" stroke="${C.GREY_B}" stroke-width="1.2"/>`;
+    if (o.labels) {
+      lines += `<text x="${tx}" y="62" fill="${C.GREY_B}" font-size="20" text-anchor="middle" ` +
+        `font-family="KaTeX_Main, serif">${+(o.min + i * o.tick).toFixed(6)}</text>`;
+    }
   }
   svg.innerHTML = lines;
   el.append(svg);
@@ -174,9 +190,13 @@ export function numberLine(parent: HTMLElement, o: {
   el.classList.add("idle");
 
   const toX = (v: number) => ((v - o.min) / (o.max - o.min)) * len;
+  let last = NaN;
   const set = (v: number) => {
+    if (o.step) v = Math.round(v / o.step) * o.step;
     v = Math.min(o.max, Math.max(o.floor ?? o.min, v));
     marker.style.left = hint.style.left = `${toX(v)}px`;
+    if (v === last) return;
+    last = v;
     o.onChange(v, o.x0 + toX(v));
   };
   const fromEvent = (e: PointerEvent) => {
@@ -191,6 +211,45 @@ export function numberLine(parent: HTMLElement, o: {
   el.addEventListener("pointerup", () => el.classList.remove("dragging"));
   set(o.value);
   return { set };
+}
+
+/**
+ * One loop drawn as a circular arrow, with one dot per iteration around it and a label inside
+ * (e.g. "n"). Stack loops vertically to show nesting depth. (x, y) is the centre.
+ */
+export function loop(parent: HTMLElement, o: {
+  x: number; y: number; r: number; iterations: number; label?: string;
+  labelColor?: string; dotColor?: string; italic?: boolean;
+}) {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("width", "1"); svg.setAttribute("height", "1");
+  svg.style.overflow = "visible";
+  svg.style.left = `${o.x}px`; svg.style.top = `${o.y}px`;
+  const r = o.r, gap = 0.5; // radians left open at the top for the arrowhead
+  const a0 = -Math.PI / 2 + gap / 2, a1 = -Math.PI / 2 - gap / 2 + 2 * Math.PI;
+  const pt = (a: number, rr = r) => [rr * Math.cos(a), rr * Math.sin(a)];
+  const [sx, sy] = pt(a0), [ex, ey] = pt(a1);
+  // arrowhead at the end of the arc, pointing along the clockwise tangent
+  const tx = -Math.sin(a1), ty = Math.cos(a1), h = 11;
+  const head = `${ex + tx * h * 0.6},${ey + ty * h * 0.6} ${ex - tx * h * 0.5 + ty * h * 0.45},${ey - ty * h * 0.5 - tx * h * 0.45} ` +
+    `${ex - tx * h * 0.5 - ty * h * 0.45},${ey - ty * h * 0.5 + tx * h * 0.45}`;
+  let html =
+    `<path d="M ${sx} ${sy} A ${r} ${r} 0 1 1 ${ex} ${ey}" fill="none" stroke="${C.WHITE}" stroke-width="3"/>` +
+    `<polygon points="${head}" fill="${C.WHITE}"/>`;
+  const dotColor = o.dotColor ?? C.WHITE;
+  for (let i = 0; i < o.iterations; i++) {
+    const [dx, dy] = pt(-Math.PI / 2 + ((i + 0.5) / o.iterations) * 2 * Math.PI);
+    html += `<circle cx="${dx}" cy="${dy}" r="5" fill="${dotColor}" stroke="#000" stroke-width="2"/>`;
+  }
+  svg.innerHTML = html;
+  parent.append(svg);
+  if (o.label) {
+    const t = mtext(parent, o.label, r * 0.95, { italic: o.italic ?? true, color: o.labelColor });
+    place(t, o.x, o.y);
+    return [svg, t] as const;
+  }
+  return [svg] as const;
 }
 
 /** n colours blended from `from` to `to` (manim's color_gradient). */

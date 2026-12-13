@@ -68,7 +68,12 @@ inside a panel 22. Use `fmtSigned` for signed entries (true minus sign `−`), `
 | `arrow(x1, y1, x2, y2)` | grey arrow with filled head |
 | `panel({x, y, w, h})` | dark-teal box holding per-row formulas |
 | `bars({x, ys, height, maxWidth, colors})` | horizontal bars; value 1 = maxWidth |
-| `numberLine({x0, x1, y, min, max, tick, value, floor, onChange})` | the one control type (idle wiggle + hover zoom built in) |
+| `numberLine({x0, x1, y, min, max, tick, value, floor, step, labels, onChange})` | the one control type (idle wiggle + hover zoom built in); `step: 1` + `labels: true` for an integer like n |
+| `loop({x, y, r, iterations, label, labelColor, dotColor})` | one loop: circular arrow + a dot per iteration; stack vertically for nesting depth |
+| `layer(s)` → `{el, clear}` | group for parts whose *structure* changes with the control (how many loops); clear and redraw |
+
+Small formulas whose numbers change (e.g. `n^k = 3^2 = 9`) may be re-typeset with `tex()` inside a
+`layer` on each change (about 1 ms). Keep big static formulas typeset once.
 
 When a new visual needs something missing (matrix, axes, dot product, heatmap...), write it as a
 primitive with the same conventions: centre-anchored, stage px, `.set()` for anything that changes.
