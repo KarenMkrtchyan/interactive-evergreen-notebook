@@ -16,50 +16,50 @@ interface Lang {
 
 const LANGS: Lang[] = [
   {
-    card: "\\#_0(w) \\text{ is even}",
+    card: "\\text{even number of 0s}",
     def: "w \\text{ has an even number of } 0\\text{s}",
-    states: [{ id: "a", label: "S_1", x: 450, y: 340, accept: true }, { id: "b", label: "S_2", x: 740, y: 340 }],
+    states: [{ id: "a", label: "S_1", x: 450, y: 290, accept: true }, { id: "b", label: "S_2", x: 740, y: 290 }],
     start: "a",
     delta: { a: { 0: "b", 1: "a" }, b: { 0: "a", 1: "b" } },
     words: ["1001", "010", "000", ""],
   },
   {
-    card: "w \\text{ ends in } 1",
+    card: "\\text{ends in 1}",
     def: "w \\text{ ends in } 1",
-    states: [{ id: "a", label: "q_0", x: 450, y: 340 }, { id: "b", label: "q_1", x: 740, y: 340, accept: true }],
+    states: [{ id: "a", label: "q_0", x: 450, y: 290 }, { id: "b", label: "q_1", x: 740, y: 290, accept: true }],
     start: "a",
     delta: { a: { 0: "a", 1: "b" }, b: { 0: "a", 1: "b" } },
     words: ["1011", "0110", "1", ""],
   },
   {
-    card: "w \\text{ contains } 11",
+    card: "\\text{contains 11}",
     def: "w \\text{ contains } 11",
     states: [
-      { id: "a", label: "q_0", x: 420, y: 340 }, { id: "b", label: "q_1", x: 600, y: 340 },
-      { id: "c", label: "q_2", x: 780, y: 340, accept: true },
+      { id: "a", label: "q_0", x: 420, y: 290 }, { id: "b", label: "q_1", x: 600, y: 290 },
+      { id: "c", label: "q_2", x: 780, y: 290, accept: true },
     ],
     start: "a",
     delta: { a: { 0: "a", 1: "b" }, b: { 0: "a", 1: "c" }, c: { 0: "c", 1: "c" } },
     words: ["0110", "1010", "111", ""],
   },
   {
-    card: "w \\text{ starts with } 0",
+    card: "\\text{starts with 0}",
     def: "w \\text{ starts with } 0",
     states: [
-      { id: "a", label: "q_0", x: 460, y: 340 },
-      { id: "b", label: "q_1", x: 690, y: 230, accept: true, loopDeg: -35 },
-      { id: "c", label: "q_2", x: 690, y: 450, loopDeg: 35 },
+      { id: "a", label: "q_0", x: 460, y: 290 },
+      { id: "b", label: "q_1", x: 690, y: 180, accept: true, loopDeg: -35 },
+      { id: "c", label: "q_2", x: 690, y: 385, loopDeg: 35 },
     ],
     start: "a",
     delta: { a: { 0: "b", 1: "c" }, b: { 0: "b", 1: "b" }, c: { 0: "c", 1: "c" } },
     words: ["011", "0", "10", ""],
   },
   {
-    card: "|w| \\equiv 0 \\pmod{3}",
+    card: "\\text{length divisible by 3}",
     def: "\\text{the length of } w \\text{ is a multiple of } 3",
     states: [
-      { id: "a", label: "q_0", x: 460, y: 340, accept: true },
-      { id: "b", label: "q_1", x: 730, y: 220 }, { id: "c", label: "q_2", x: 730, y: 460 },
+      { id: "a", label: "q_0", x: 460, y: 290, accept: true },
+      { id: "b", label: "q_1", x: 730, y: 180 }, { id: "c", label: "q_2", x: 730, y: 400 },
     ],
     start: "a",
     delta: { a: { 0: "b", 1: "b" }, b: { 0: "c", 1: "c" }, c: { 0: "a", 1: "a" } },
@@ -67,7 +67,7 @@ const LANGS: Lang[] = [
   },
 ];
 
-const s = stage(document.getElementById("app")!, 1060, 700);
+const s = stage(document.getElementById("app")!, 1060, 600);
 const R = 50;
 const STEP = 620, GAP = 160, PAUSE = 1100;
 const font = `font-family="KaTeX_Main, serif"`;
@@ -82,7 +82,7 @@ function render(L: Lang) {
   scene.clear();
   edgeOf = {};
   svg = document.createElementNS(ns, "svg");
-  svg.setAttribute("width", "1060"); svg.setAttribute("height", "700");
+  svg.setAttribute("width", "1060"); svg.setAttribute("height", "600");
   svg.style.left = "0"; svg.style.top = "0";
   scene.el.append(svg);
   place(tex(scene.el, `L = \\{\\, w \\in \\{0,1\\}^* : ${L.def} \\,\\}`, 32), 530, 55);
@@ -152,13 +152,15 @@ function lightEdge(id: string | null) {
 }
 
 // ---- tape, result, language list ----
-const TAPE_X = 600, TAPE_Y = 590, CELL = 54;
+const TAPE_X = 600, TAPE_Y = 492, CELL = 54;
 const tape = document.createElement("div"); tape.style.display = "flex"; s.append(tape);
 const resultEl = document.createElement("div"); s.append(resultEl);
 const listEl = document.createElement("div");
 Object.assign(listEl.style, { display: "flex", flexDirection: "column", gap: "12px" });
 s.append(listEl);
-place(listEl, 880, 150); listEl.style.transform = "none";
+place(listEl, 868, 175); listEl.style.transform = "none";
+// header so the list reads as "strings we fed in and what the machine said", not "members of L"
+place(tex(s, "\\text{input} \\to \\text{result}", 24, C.GREY_B), 868, 140, "left");
 
 const label = (w: string) => (w.length ? w : "\\varepsilon");
 function drawTape(w: string, head: number) {
@@ -180,11 +182,13 @@ function drawTape(w: string, head: number) {
 function showResult(w: string, ok: boolean | null) {
   resultEl.replaceChildren();
   if (ok === null) return;
-  tex(resultEl, `${label(w)} ${ok ? "\\in" : "\\notin"} L`, 34, ok ? C.GREEN_C : C.RED_C).style.position = "static";
-  place(resultEl, TAPE_X, TAPE_Y + 68);
+  tex(resultEl, verdict(w, ok), 34, ok ? C.GREEN_C : C.RED_C).style.position = "static";
+  place(resultEl, TAPE_X, TAPE_Y + 60);
 }
+// "1001 → accept" reads plainly; "accept" means the run ended in an accepting state, so w ∈ L
+const verdict = (w: string, ok: boolean) => `${label(w)} \\;\\to\\; \\text{${ok ? "accept" : "reject"}}`;
 function addToList(w: string, ok: boolean) {
-  const row = tex(listEl, `${label(w)} ${ok ? "\\in" : "\\notin"} L`, 28, ok ? C.GREEN_C : C.RED_C);
+  const row = tex(listEl, verdict(w, ok), 25, ok ? C.GREEN_C : C.RED_C);
   row.style.position = "static";
   listEl.prepend(row);
 }
