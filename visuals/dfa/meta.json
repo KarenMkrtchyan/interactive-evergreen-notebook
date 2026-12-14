@@ -1,0 +1,4 @@
+{
+  "title": "DFA: even number of 0s",
+  "description": "Animated: a 2-state DFA reads strings one symbol at a time; each is accepted or rejected, building up its language."
+}
