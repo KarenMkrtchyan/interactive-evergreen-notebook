@@ -214,6 +214,32 @@ export function numberLine(parent: HTMLElement, o: {
 }
 
 /**
+ * A column of clickable options, each a LaTeX label. Clicking one selects it (yellow) and calls
+ * onPick(i), also when it is already selected (so it can mean "run again"). Pulses until first click.
+ * (x, y) is the top-left corner.
+ */
+export function choices(parent: HTMLElement, o: {
+  x: number; y: number; width: number; gap?: number; items: string[]; size?: number;
+  selected?: number; onPick: (i: number) => void;
+}) {
+  const col = div(parent);
+  Object.assign(col.style, { display: "flex", flexDirection: "column", gap: `${o.gap ?? 14}px`, width: `${o.width}px` });
+  col.classList.add("choices-idle");
+  place(col, o.x, o.y);
+  col.style.transform = "none";
+  const els = o.items.map((latex, i) => {
+    const el = div(col, "choice");
+    const t = tex(el, latex, o.size ?? 24);
+    t.style.position = "static";
+    el.addEventListener("pointerdown", () => { col.classList.remove("choices-idle"); select(i); o.onPick(i); });
+    return el;
+  });
+  const select = (i: number) => els.forEach((el, k) => el.classList.toggle("sel", k === i));
+  if (o.selected !== undefined) select(o.selected);
+  return { select };
+}
+
+/**
  * Directed graph of boxed labels. Each node sits centred at (x, y); arrows run border to border.
  * Nodes with href are links that open in a new tab (needed inside a Notion embed) and grow on hover.
  * root: true gives a node the yellow highlight (e.g. the source of every reduction).

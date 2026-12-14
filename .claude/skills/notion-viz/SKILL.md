@@ -38,7 +38,8 @@ picture. Example: the Transformer page's cores are embedding (words → vectors)
   chevrons every few seconds until it is first moved**, then never again, and it **grows 1.3× on
   hover**. It respects `prefers-reduced-motion`.
 - **No keyboard interactions.** No buttons, presets, legends, captions or "try it" text unless asked.
-- **Animations** (when time itself is the parameter, e.g. machines stepping): auto-play and loop, one step per
+- **Animations** (when time itself is the parameter, e.g. machines stepping): prefer **run on click** (a `choices`
+  pick starts one run, then it stops; Karen found always-on loops distracting). Loop only if asked. One step per
   ~650 ms with a pause at the end; reveal parts with the `.reveal` / `.on` classes; show the clock as `t = …`;
   under `prefers-reduced-motion` show the final frame instead. See `visuals/det-vs-nondet`.
 
@@ -73,6 +74,7 @@ inside a panel 22. Use `fmtSigned` for signed entries (true minus sign `−`), `
 | `bars({x, ys, height, maxWidth, colors})` | horizontal bars; value 1 = maxWidth |
 | `numberLine({x0, x1, y, min, max, tick, value, floor, step, labels, onChange})` | numeric control (idle wiggle + hover zoom built in); `step: 1` + `labels: true` for an integer like n |
 | `toggle({x, y, size, value, onChange})` | boolean control: T/F box, click to flip; all toggles pulse until the first click, grow on hover |
+| `choices({x, y, width, items, selected, onPick})` | pick one of several options (e.g. languages, examples); click runs/re-runs; pulses until first click |
 | `loop({x, y, r, iterations, label, labelColor, dotColor})` | one loop: circular arrow + a dot per iteration; stack vertically for nesting depth |
 | `axes({x0, x1, y0, y1, xMax, yMax, xTick, xLabel, yLabel})` | 2D plot: `.curve(color).set(f)`, `.mark(color).set(x, y, label)`, `.setYMax(v)`, `.px/.py` |
 | `graph({nodes: [{id, x, y, label, href, root}], edges: [[from, to]]})` | boxed labels joined by arrows (reductions, dependencies); `href` makes a box a new-tab link (e.g. Wikipedia) |

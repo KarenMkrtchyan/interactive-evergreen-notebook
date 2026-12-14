@@ -14,7 +14,7 @@ These are my public Notion notes, and the interactive visuals embedded in them:
 |---|---|
 | [Softmax](https://app.notion.com/p/karen-mkrtchyan/Softmax-4253355e0520809e9a1ecb0c05271463) | [Softmax with temperature](https://notion-widgets-seven-xi.vercel.app/softmax/) |
 | [P v NP](https://app.notion.com/p/karen-mkrtchyan/P-v-NP-3a13355e052080e3935ef7fc595ea47d) | [P vs EXP: nested loops](https://notion-widgets-seven-xi.vercel.app/p-vs-exp/) · [Polynomial vs exponential growth](https://notion-widgets-seven-xi.vercel.app/poly-vs-exp/) · [SAT checker](https://notion-widgets-seven-xi.vercel.app/sat/) · [NP-complete reductions](https://notion-widgets-seven-xi.vercel.app/np-reductions/) · [Deterministic vs non-deterministic machines](https://notion-widgets-seven-xi.vercel.app/det-vs-nondet/) |
-| DFA | [DFA: even number of 0s](https://notion-widgets-seven-xi.vercel.app/dfa/) |
+| DFA | [DFA: five languages, run on click](https://notion-widgets-seven-xi.vercel.app/dfa/) |
 
 Every visual is listed at **https://notion-widgets-seven-xi.vercel.app/**.
 

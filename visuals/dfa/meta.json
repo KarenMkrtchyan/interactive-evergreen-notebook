@@ -1,4 +1,4 @@
 {
-  "title": "DFA: even number of 0s",
-  "description": "Animated: a 2-state DFA reads strings one symbol at a time; each is accepted or rejected, building up its language."
+  "title": "DFA: five languages",
+  "description": "Pick one of five languages to see its DFA and run strings through it, one symbol at a time."
 }
