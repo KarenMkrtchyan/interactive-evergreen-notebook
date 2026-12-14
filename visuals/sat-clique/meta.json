@@ -1,0 +1,4 @@
+{
+  "title": "Reducing SAT to Clique",
+  "description": "One node per literal, edges between non-contradictory literals in different clauses; a 3-clique is a satisfying assignment."
+}
