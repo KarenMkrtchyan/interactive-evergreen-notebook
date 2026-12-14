@@ -27,7 +27,7 @@ html, body {
 }
 
 /* Stage: fixed design size, scaled to the frame width (see stage() in viz.ts). */
-.viz-frame { position: relative; width: 100%; overflow: hidden; background: var(--black); }
+.viz-frame { position: fixed; inset: 0; overflow: hidden; background: var(--black); }
 .viz-stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; user-select: none; -webkit-user-select: none; }
 .viz-stage > * { position: absolute; }
 /* layer(): a full-stage group that can be cleared and redrawn; its children place like stage children. */

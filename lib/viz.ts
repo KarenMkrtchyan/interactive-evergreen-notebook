@@ -39,14 +39,18 @@ function div(parent: HTMLElement, cls = "", text?: string) {
  * container's width. Lay everything out in these stage pixels.
  */
 export function stage(container: HTMLElement, width = 1060, height = 662) {
+  // The frame fills the whole window (= the Notion embed box). The stage keeps its fixed design
+  // size and is scaled to *fit* that box ("contain": limited by width or height, whichever is
+  // tighter) and centred, with black around it. Notion decides the embed's width (column, zoom,
+  // mobile) and height (dragged per block), so fitting both means nothing is ever cut off.
   const frame = div(container, "viz-frame");
   const s = div(frame, "viz-stage");
   s.style.width = `${width}px`;
   s.style.height = `${height}px`;
   const fit = () => {
-    const k = frame.clientWidth / width;
-    s.style.transform = `scale(${k})`;
-    frame.style.height = `${height * k}px`;
+    const w = frame.clientWidth, h = frame.clientHeight;
+    const k = Math.min(w / width, h / height);
+    s.style.transform = `translate(${(w - width * k) / 2}px, ${(h - height * k) / 2}px) scale(${k})`;
   };
   new ResizeObserver(fit).observe(frame);
   fit();

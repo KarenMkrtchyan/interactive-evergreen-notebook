@@ -45,8 +45,16 @@ picture. Example: the Transformer page's cores are embedding (words → vectors)
 
 ## 3. Design rules (follow exactly)
 
-**Frame.** `stage(app, 1060, 700)`: black, fixed design size, scaled to the embed width. Lay out in stage
-px with `place(el, x, y, anchor)`. Keep about 30 px clear at every edge.
+**Frame.** `stage(app, 1060, 700)`: black, fixed design size. Lay out in stage px with
+`place(el, x, y, anchor)`. Keep about 30 px clear at every edge. Prefer a compact height (about 600)
+when the content allows: a shorter stage means a shorter embed in the notes.
+
+**Sizing in Notion.** A page can't set its Notion embed's size: the width follows the column (and
+zoom, and mobile), and the height is whatever the block was dragged to. So `stage()` scales the design
+to **fit inside** the iframe on both axes ("contain"), centred, with black around it. Never write
+layout that assumes the iframe's size or aspect ratio, and never scale to width only (that clips the
+bottom). Test at a short, wide size (about 700×300), phone portrait (375×640) and the design size,
+and check that controls still hit-test correctly when scaled.
 
 **Palette** (`C` in viz.ts, CSS vars in viz.css); never other colours:
 - white: numbers, brackets, formulas
